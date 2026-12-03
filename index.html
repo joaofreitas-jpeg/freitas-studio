@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>freitas studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: minimal, quiet; a branding studio where the work speaks.
+   IDEA: a lab contact sheet: frames in a grid, one enlarges when touched.
+   PICTURE: the project grid itself, filling most of the first screen.
+   COLOUR and TYPE: quarry palette (stone, moss, lime); Inter Black for headings, Inter Light for text.
+   LAYOUT: one-line header, one sentence, 3-column grid; a project opens full screen from its frame. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4ec,#131e1a);--ink:light-dark(#181815,#f3edcd);--mute:light-dark(#787666,#b4b19e);--hair:light-dark(#dfe3c9,#45533a);--moss:#7f8847;--night:#131e1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pad{padding-inline:max(4vw,16px)}
+
+header{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{display:block;width:118px;color:var(--ink);text-decoration:none}.logo svg{display:block;width:100%;height:auto}
+header nav{display:flex;gap:28px;font-size:15px;font-weight:400}
+header nav a{text-decoration:none;padding:12px 0}
+header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+.intro{padding-block:clamp(40px,8vw,120px) clamp(32px,5vw,64px);max-width:1100px}
+.intro h1{font-weight:300;font-size:clamp(30px,4.4vw,56px);line-height:1.08;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.intro h1 b{font-weight:900}.intro h1 em{font-style:normal;color:var(--moss)}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);padding-bottom:clamp(48px,7vw,96px)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{all:unset;cursor:pointer;display:block}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.thumb{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--night)}
+.thumb svg{width:100%;height:100%;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s}
+.hover{position:absolute;inset:0;background:rgba(19,30,26,.86);color:#f3edcd;padding:clamp(18px,2vw,28px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;opacity:0;transition:opacity .45s ease}
+.hover h3{margin:0;font-weight:900;font-size:clamp(22px,2.2vw,30px);letter-spacing:-.035em;line-height:1.05;transform:translateY(12px);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hover p{margin:0;font-size:16px;max-width:36ch;transform:translateY(16px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.hover span{font-size:14px;font-weight:600;margin-top:6px}
+.card:hover .hover,.card:focus-visible .hover{opacity:1}
+.card:hover .hover h3,.card:hover .hover p,.card:focus-visible .hover h3,.card:focus-visible .hover p{transform:none}
+.card:hover svg{transform:scale(1.05)}
+.cap{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:15px}
+.cap b{font-weight:600}
+.cap span{color:var(--mute);white-space:nowrap}
+@media(hover:none){.hover{display:none}}
+.sample{font-size:13px;color:var(--mute);padding-bottom:24px}
+
+.contact{border-top:1px solid var(--hair);padding-block:clamp(48px,7vw,96px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px}
+.contact h2{margin:0;font-weight:900;font-size:clamp(36px,6vw,80px);letter-spacing:-.06em;line-height:.95}
+.links{display:grid;gap:8px;font-size:18px;font-weight:400}
+.links a{text-decoration:none}.links a:hover{text-decoration:underline;text-underline-offset:5px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-block:24px;font-size:14px;color:var(--mute);border-top:1px solid var(--hair)}
+
+/* project view */
+.view{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;transform-origin:0 0}
+.view.on{display:block}
+.vbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;height:72px;background:var(--bg)}
+.close{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;cursor:pointer;font-size:20px;line-height:1;display:grid;place-items:center;transition:background .2s,color .2s}
+.close:hover{background:var(--ink);color:var(--bg)}
+.vbody{opacity:0;transition:opacity .5s ease .15s}
+.view.ready .vbody{opacity:1}
+.gal{position:relative;background:var(--night)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;height:min(72svh,780px)}
+.slide svg{width:100%;height:100%;display:block}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:0;background:#f3edcd;color:#181815;cursor:pointer;font-size:22px;display:grid;place-items:center;box-shadow:0 2px 18px rgba(0,0,0,.25);transition:opacity .25s,transform .2s}
+.arrow:hover{transform:scale(1.07)}
+.arrow:disabled{opacity:0;pointer-events:none}
+.prev{left:max(2vw,12px)}.next{right:max(2vw,12px)}
+.count{position:absolute;right:max(2vw,12px);bottom:14px;color:#fff;font-size:14px;font-weight:600;mix-blend-mode:difference}
+.dots{display:flex;gap:6px;justify-content:center;padding:16px 0 0}
+.dots button{width:28px;height:28px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--hair);transition:background .2s,width .3s}
+.dots button[aria-current=true]::after{background:var(--moss);width:22px;border-radius:4px}
+.info{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);padding-block:clamp(32px,5vw,64px)}
+.info h2{margin:0 0 16px;font-weight:900;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.05em;line-height:1}
+.info .txt{font-size:clamp(17px,1.6vw,20px);max-width:58ch}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 24px;align-content:start;font-size:16px;border-top:1px solid var(--hair);padding-top:16px}
+.info dt{color:var(--mute)}.info dd{margin:0;font-weight:400}
+.nextp{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;border-top:1px solid var(--hair);padding-block:28px 40px;font-size:15px;color:var(--mute)}
+.nextp b{color:var(--ink);font-weight:900;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}
+.nextp:hover b{text-decoration:underline;text-underline-offset:6px}
+@media(max-width:760px){.info{grid-template-columns:1fr}.slide{height:min(60svh,560px)}.arrow{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.track{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="pad">
+  <a class="logo" href="#"><svg aria-label="freitas studio" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-160 -1720 6651.04 1880"><defs>
+<clipPath id="c59055t"><path d="M-10000,94.55555838144414 L16291.04,-1284.5555583814441 L16291.04,-10000 L-10000,-10000Z" transform="translate(0,-36.0)"/></clipPath>
+<clipPath id="c59055b"><path d="M-10000,94.55555838144414 L16291.04,-1284.5555583814441 L16291.04,10000 L-10000,10000Z" transform="translate(0,36.0)"/></clipPath>
+</defs>
+<g fill="currentColor"><g clip-path="url(#c59055b)"><path transform="translate(0.0,0) scale(1,-1)" d="M811 1118H598V1166C598 1219 619 1254 694 1254C724 1254 767 1248 796 1240L854 1528C808 1539 701 1560 598 1560C354 1560 198 1425 198 1150V1118H20V826H198V0H598V826H811Z"/><path transform="translate(771.8,0) scale(1,-1)" d="M102 0H504V582C504 710 591 794 710 794C751 794 818 788 858 774V1116C826 1126 791 1132 756 1132C637 1132 544 1062 504 904H492V1118H102Z"/><path transform="translate(1567.7,0) scale(1,-1)" d="M638 -20C923 -20 1111 106 1168 307L814 359C790 297 728 262 646 262C535 262 461 328 456 466H1184V558C1184 914 966 1132 628 1132C282 1132 62 902 62 556C62 194 279 -20 638 -20ZM459 686C471 792 530 850 632 850C734 850 793 792 805 686Z"/><path transform="translate(2717.5,0) scale(1,-1)" d="M102 0H504V1118H102ZM302 1232C411 1232 500 1314 500 1416C500 1518 411 1600 302 1600C193 1600 104 1518 104 1416C104 1314 193 1232 302 1232Z"/><path transform="translate(3231.4,0) scale(1,-1)" d="M756 1118H564V1384H162V1118H20V826H162V322C162 99 290 -17 541 -17C613 -17 694 -10 786 15L738 302C723 297 664 289 640 289C587 289 564 312 564 359V826H756Z"/><path transform="translate(3957.2,0) scale(1,-1)" d="M414 -18C559 -18 668 32 736 158H744V0H1120V766C1120 972 916 1132 598 1132C284 1132 113 979 82 792L444 756C457 824 516 856 592 856C669 856 718 823 718 766V762C718 697 647 677 460 664C229 647 50 553 50 308C50 86 199 -18 414 -18ZM544 236C476 236 428 269 428 332C428 389 468 433 562 448C625 458 679 471 722 488V396C722 294 635 236 544 236Z"/><path transform="translate(5087.0,0) scale(1,-1)" d="M601 -20C920 -20 1152 130 1152 370C1152 535 1040 632 812 672L584 712C500 727 478 759 478 792C478 838 533 864 602 864C680 864 744 831 762 758L1116 809C1081 1012 890 1132 594 1132C274 1132 78 1001 78 768C78 592 191 481 418 440L616 404C704 388 744 365 744 322C744 276 698 252 619 252C505 252 450 301 424 389L52 335C90 115 297 -20 601 -20Z"/></g>
+<g transform="translate(36,-20)"><g clip-path="url(#c59055t)"><path transform="translate(0.0,0) scale(1,-1)" d="M811 1118H598V1166C598 1219 619 1254 694 1254C724 1254 767 1248 796 1240L854 1528C808 1539 701 1560 598 1560C354 1560 198 1425 198 1150V1118H20V826H198V0H598V826H811Z"/><path transform="translate(771.8,0) scale(1,-1)" d="M102 0H504V582C504 710 591 794 710 794C751 794 818 788 858 774V1116C826 1126 791 1132 756 1132C637 1132 544 1062 504 904H492V1118H102Z"/><path transform="translate(1567.7,0) scale(1,-1)" d="M638 -20C923 -20 1111 106 1168 307L814 359C790 297 728 262 646 262C535 262 461 328 456 466H1184V558C1184 914 966 1132 628 1132C282 1132 62 902 62 556C62 194 279 -20 638 -20ZM459 686C471 792 530 850 632 850C734 850 793 792 805 686Z"/><path transform="translate(2717.5,0) scale(1,-1)" d="M102 0H504V1118H102ZM302 1232C411 1232 500 1314 500 1416C500 1518 411 1600 302 1600C193 1600 104 1518 104 1416C104 1314 193 1232 302 1232Z"/><path transform="translate(3231.4,0) scale(1,-1)" d="M756 1118H564V1384H162V1118H20V826H162V322C162 99 290 -17 541 -17C613 -17 694 -10 786 15L738 302C723 297 664 289 640 289C587 289 564 312 564 359V826H756Z"/><path transform="translate(3957.2,0) scale(1,-1)" d="M414 -18C559 -18 668 32 736 158H744V0H1120V766C1120 972 916 1132 598 1132C284 1132 113 979 82 792L444 756C457 824 516 856 592 856C669 856 718 823 718 766V762C718 697 647 677 460 664C229 647 50 553 50 308C50 86 199 -18 414 -18ZM544 236C476 236 428 269 428 332C428 389 468 433 562 448C625 458 679 471 722 488V396C722 294 635 236 544 236Z"/><path transform="translate(5087.0,0) scale(1,-1)" d="M601 -20C920 -20 1152 130 1152 370C1152 535 1040 632 812 672L584 712C500 727 478 759 478 792C478 838 533 864 602 864C680 864 744 831 762 758L1116 809C1081 1012 890 1132 594 1132C274 1132 78 1001 78 768C78 592 191 481 418 440L616 404C704 388 744 365 744 322C744 276 698 252 619 252C505 252 450 301 424 389L52 335C90 115 297 -20 601 -20Z"/></g></g></g></svg></a>
+  <nav><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+</header>
+
+<main class="pad">
+  <section class="intro">
+    <h1><b>freitas studio</b> is a branding studio in Quito. We create names, visual identities and brand systems for businesses that want to be recognized at first sight.</h1>
+  </section>
+
+  <section id="work">
+    <div class="grid" id="grid"></div>
+    <p class="sample">Sample projects: replace titles, text and images with your real work.</p>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Let’s work<br>together?</h2>
+    <div class="links">
+      <a href="mailto:hello@freitasstudio.com">hello@freitasstudio.com</a>
+      <a href="https://wa.me/593000000000">WhatsApp</a>
+      <a href="https://instagram.com/">Instagram</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pad"><span>© 2026 freitas studio</span><span>Quito, Ecuador</span></footer>
+
+<div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="vbar pad"><span class="logo"><svg aria-label="freitas studio" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-160 -1720 6651.04 1880"><defs>
+<clipPath id="c59055t"><path d="M-10000,94.55555838144414 L16291.04,-1284.5555583814441 L16291.04,-10000 L-10000,-10000Z" transform="translate(0,-36.0)"/></clipPath>
+<clipPath id="c59055b"><path d="M-10000,94.55555838144414 L16291.04,-1284.5555583814441 L16291.04,10000 L-10000,10000Z" transform="translate(0,36.0)"/></clipPath>
+</defs>
+<g fill="currentColor"><g clip-path="url(#c59055b)"><path transform="translate(0.0,0) scale(1,-1)" d="M811 1118H598V1166C598 1219 619 1254 694 1254C724 1254 767 1248 796 1240L854 1528C808 1539 701 1560 598 1560C354 1560 198 1425 198 1150V1118H20V826H198V0H598V826H811Z"/><path transform="translate(771.8,0) scale(1,-1)" d="M102 0H504V582C504 710 591 794 710 794C751 794 818 788 858 774V1116C826 1126 791 1132 756 1132C637 1132 544 1062 504 904H492V1118H102Z"/><path transform="translate(1567.7,0) scale(1,-1)" d="M638 -20C923 -20 1111 106 1168 307L814 359C790 297 728 262 646 262C535 262 461 328 456 466H1184V558C1184 914 966 1132 628 1132C282 1132 62 902 62 556C62 194 279 -20 638 -20ZM459 686C471 792 530 850 632 850C734 850 793 792 805 686Z"/><path transform="translate(2717.5,0) scale(1,-1)" d="M102 0H504V1118H102ZM302 1232C411 1232 500 1314 500 1416C500 1518 411 1600 302 1600C193 1600 104 1518 104 1416C104 1314 193 1232 302 1232Z"/><path transform="translate(3231.4,0) scale(1,-1)" d="M756 1118H564V1384H162V1118H20V826H162V322C162 99 290 -17 541 -17C613 -17 694 -10 786 15L738 302C723 297 664 289 640 289C587 289 564 312 564 359V826H756Z"/><path transform="translate(3957.2,0) scale(1,-1)" d="M414 -18C559 -18 668 32 736 158H744V0H1120V766C1120 972 916 1132 598 1132C284 1132 113 979 82 792L444 756C457 824 516 856 592 856C669 856 718 823 718 766V762C718 697 647 677 460 664C229 647 50 553 50 308C50 86 199 -18 414 -18ZM544 236C476 236 428 269 428 332C428 389 468 433 562 448C625 458 679 471 722 488V396C722 294 635 236 544 236Z"/><path transform="translate(5087.0,0) scale(1,-1)" d="M601 -20C920 -20 1152 130 1152 370C1152 535 1040 632 812 672L584 712C500 727 478 759 478 792C478 838 533 864 602 864C680 864 744 831 762 758L1116 809C1081 1012 890 1132 594 1132C274 1132 78 1001 78 768C78 592 191 481 418 440L616 404C704 388 744 365 744 322C744 276 698 252 619 252C505 252 450 301 424 389L52 335C90 115 297 -20 601 -20Z"/></g>
+<g transform="translate(36,-20)"><g clip-path="url(#c59055t)"><path transform="translate(0.0,0) scale(1,-1)" d="M811 1118H598V1166C598 1219 619 1254 694 1254C724 1254 767 1248 796 1240L854 1528C808 1539 701 1560 598 1560C354 1560 198 1425 198 1150V1118H20V826H198V0H598V826H811Z"/><path transform="translate(771.8,0) scale(1,-1)" d="M102 0H504V582C504 710 591 794 710 794C751 794 818 788 858 774V1116C826 1126 791 1132 756 1132C637 1132 544 1062 504 904H492V1118H102Z"/><path transform="translate(1567.7,0) scale(1,-1)" d="M638 -20C923 -20 1111 106 1168 307L814 359C790 297 728 262 646 262C535 262 461 328 456 466H1184V558C1184 914 966 1132 628 1132C282 1132 62 902 62 556C62 194 279 -20 638 -20ZM459 686C471 792 530 850 632 850C734 850 793 792 805 686Z"/><path transform="translate(2717.5,0) scale(1,-1)" d="M102 0H504V1118H102ZM302 1232C411 1232 500 1314 500 1416C500 1518 411 1600 302 1600C193 1600 104 1518 104 1416C104 1314 193 1232 302 1232Z"/><path transform="translate(3231.4,0) scale(1,-1)" d="M756 1118H564V1384H162V1118H20V826H162V322C162 99 290 -17 541 -17C613 -17 694 -10 786 15L738 302C723 297 664 289 640 289C587 289 564 312 564 359V826H756Z"/><path transform="translate(3957.2,0) scale(1,-1)" d="M414 -18C559 -18 668 32 736 158H744V0H1120V766C1120 972 916 1132 598 1132C284 1132 113 979 82 792L444 756C457 824 516 856 592 856C669 856 718 823 718 766V762C718 697 647 677 460 664C229 647 50 553 50 308C50 86 199 -18 414 -18ZM544 236C476 236 428 269 428 332C428 389 468 433 562 448C625 458 679 471 722 488V396C722 294 635 236 544 236Z"/><path transform="translate(5087.0,0) scale(1,-1)" d="M601 -20C920 -20 1152 130 1152 370C1152 535 1040 632 812 672L584 712C500 727 478 759 478 792C478 838 533 864 602 864C680 864 744 831 762 758L1116 809C1081 1012 890 1132 594 1132C274 1132 78 1001 78 768C78 592 191 481 418 440L616 404C704 388 744 365 744 322C744 276 698 252 619 252C505 252 450 301 424 389L52 335C90 115 297 -20 601 -20Z"/></g></g></g></svg></span><button class="close" id="close" aria-label="Close project">✕</button></div>
+  <div class="vbody">
+    <div class="gal">
+      <div class="track" id="track" tabindex="0" aria-label="Project photos"></div>
+      <button class="arrow prev" id="prev" aria-label="Previous photo">←</button>
+      <button class="arrow next" id="next" aria-label="Next photo">→</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="pad">
+      <div class="info">
+        <div><h2 id="vt"></h2><p class="txt" id="vd"></p></div>
+        <dl id="vm"></dl>
+      </div>
+      <button class="nextp" id="nextp"><span>Next project</span><b id="nextn"></b></button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- sample still frames (B&W compositions) ---------- */
+const W=800,H=1000;
+const art={
+ sun:k=>`<rect width="${W}" height="${H}" fill="#fff"/><circle cx="${400+k*40}" cy="${520-k*30}" r="${180-k*20}" fill="#000"/><rect y="${600+k*20}" width="${W}" height="${H}" fill="#000"/><rect y="${600+k*20}" width="${W}" height="6" fill="#fff"/>`,
+ light:k=>`<rect width="${W}" height="${H}" fill="#000"/><polygon points="${360-k*20},0 ${440+k*20},0 ${650+k*30},${H} ${150-k*30},${H}" fill="#fff"/><rect x="380" y="${620}" width="40" height="${H}" fill="#000"/><circle cx="400" cy="600" r="30" fill="#000"/>`,
+ wave:k=>`<rect width="${W}" height="${H}" fill="#fff"/>${[...Array(36)].map((_,i)=>{const h=60+Math.abs(Math.sin(i*.5+k)*Math.cos(i*.19+k))*620;return`<rect x="${30+i*21.2}" y="${500-h/2}" width="11" height="${h}" fill="#000"/>`}).join('')}`,
+ face:k=>`<rect width="${W}" height="${H}" fill="#000"/><rect x="${210-k*20}" y="160" width="${380+k*40}" height="700" rx="${190+k*20}" fill="#fff"/><circle cx="400" cy="${430}" r="80" fill="#000"/><path d="M260 860c14-150 70-220 140-220s126 70 140 220z" fill="#000"/>`,
+ dots:k=>`<rect width="${W}" height="${H}" fill="#fff"/>${[...Array(9)].map((_,r)=>[...Array(7)].map((_,c)=>`<circle cx="${100+c*100}" cy="${100+r*100}" r="${(r+c+k)%3?12:36}" fill="#000"/>`).join('')).join('')}`,
+ stripes:k=>`<rect width="${W}" height="${H}" fill="#000"/>${[...Array(14)].map((_,i)=>`<rect x="0" y="${i*72+k*12}" width="${W}" height="${8+i*2.6}" fill="#fff"/>`).join('')}<circle cx="400" cy="500" r="${200+k*30}" fill="#000"/>`,
+ frame:k=>`<rect width="${W}" height="${H}" fill="#fff"/><rect x="${80+k*30}" y="${120+k*30}" width="${640-k*60}" height="${760-k*60}" fill="#000"/><rect x="${200}" y="${300}" width="400" height="400" fill="#fff"/><circle cx="400" cy="500" r="${120-k*20}" fill="#000"/>`,
+ hills:k=>`<rect width="${W}" height="${H}" fill="#fff"/><path d="M0 ${700-k*40} Q 200 ${480-k*30} 420 ${640} T ${W} ${560} V ${H} H 0Z" fill="#000"/><circle cx="${560-k*60}" cy="300" r="70" fill="#000"/>`
+};
+const tones=[['#181815','#f3edcd'],['#45533a','#dfe3c9'],['#3d201d','#f3edcd'],['#7f8847','#f5f4ec'],['#131e1a','#b4b19e'],['#544736','#f3edcd']];
+const svg=(name,k,t=0)=>{const [d,l]=tones[t%tones.length];return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${art[name](k).replaceAll('#000',d).replaceAll('#fff',l)}</svg>`};
+
+const P=[
+ {t:'Café Andino',y:'2026',c:'Specialty coffee shop',s:'Visual identity · Packaging',a:['sun','hills','frame','sun'],h:'Complete identity and packaging for a specialty coffee shop.',d:'We started from the coffee’s origin in the Andes to build a sober, welcoming brand: logo, type system, packaging for three product lines and in-store signage. A brand you recognize on the shelf and in the cup.'},
+ {t:'Norte',y:'2026',c:'Financial consultancy',s:'Naming · Identity',a:['stripes','frame','stripes','dots'],h:'Name, logo and visual system for a newly founded consultancy.',d:'From brief to name: we researched the sector, proposed three naming routes and developed the chosen one into a complete visual system, with stationery, presentations and social media templates.'},
+ {t:'Casa Lumen',y:'2026',c:'Interior design studio',s:'Rebranding',a:['light','face','light','frame'],h:'Rebranding for an interior design studio with fifteen years of history.',d:'We kept what the brand already did well and removed everything else. A new symbol, a lean palette, its own photography direction and a brand manual so the team can use the brand without relying on us.'},
+ {t:'Ola',y:'2025',c:'Clothing brand',s:'Identity · Art direction',a:['wave','dots','wave','hills'],h:'Identity and art direction for the launch of a clothing brand.',d:'We created the logo, labels and shopping bags, and directed the shoot for the first collection. Everything designed so the brand works the same in the physical store and on Instagram.'},
+ {t:'Raiz',y:'2025',c:'Foundation',s:'Identity · Strategy',a:['hills','face','hills','sun'],h:'Brand strategy and identity for a social foundation.',d:'We defined the purpose, tone of voice and key messages, and translated it all into a clear, approachable identity, with materials for the sponsorship program and donation campaigns.'},
+ {t:'Vértice',y:'2025',c:'Tech event',s:'Event identity',a:['frame','stripes','frame','dots'],h:'Visual identity for a tech event and all of its communication.',d:'A modular graphic system that adapts to the stage, badges, screens and social media. Delivered with editable templates so the event team can produce its own materials.'}
+];
+
+
+const grid=document.getElementById('grid');
+grid.innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" aria-label="Open ${p.t}">
+  <div class="thumb">${svg(p.a[0],0,i)}
+    <div class="hover"><h3>${p.t}</h3><p>${p.h}</p><span>View project →</span></div>
+  </div>
+  <div class="cap"><b>${p.t}</b><span>${p.s} · ${p.y}</span></div>
+</button>`).join('');
+
+/* ---------- project view ---------- */
+const view=document.getElementById('view'),track=document.getElementById('track'),dots=document.getElementById('dots');
+const prev=document.getElementById('prev'),next=document.getElementById('next'),count=document.getElementById('count');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1,slide=0,origin=null;
+
+function fill(i){
+  const p=P[i];cur=i;slide=0;
+  track.innerHTML=p.a.map((n,k)=>`<div class="slide">${svg(n,k%3,i)}</div>`).join('');
+  dots.innerHTML=p.a.map((_,k)=>`<button aria-label="Photo ${k+1}" data-k="${k}"></button>`).join('');
+  document.getElementById('vt').textContent=p.t;
+  document.getElementById('vd').textContent=p.d;
+  document.getElementById('vm').innerHTML=[['Client',p.c],['Year',p.y],['Services',p.s],['Photos',p.a.length]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  document.getElementById('nextn').textContent=P[(i+1)%P.length].t+' →';
+  track.scrollLeft=0;view.scrollTop=0;update();
+}
+function update(){
+  const n=P[cur].a.length;
+  prev.disabled=slide===0;next.disabled=slide===n-1;
+  count.textContent=`${slide+1} / ${n}`;
+  dots.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===slide));
+}
+function go(k){const n=P[cur].a.length;slide=Math.max(0,Math.min(n-1,k));track.scrollTo({left:slide*track.clientWidth,behavior:reduce?'auto':'smooth'});update()}
+track.addEventListener('scroll',()=>{const k=Math.round(track.scrollLeft/track.clientWidth);if(k!==slide){slide=k;update()}},{passive:true});
+prev.addEventListener('click',()=>go(slide-1));
+next.addEventListener('click',()=>go(slide+1));
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)});
+
+function open(i,from){
+  origin=from||null;fill(i);
+  view.classList.add('on');document.body.classList.add('lock');
+  if(origin&&!reduce){
+    const r=origin.querySelector('.thumb').getBoundingClientRect();
+    const sx=r.width/innerWidth,sy=r.height/innerHeight;
+    view.animate([{transform:`translate(${r.left}px,${r.top}px) scale(${sx},${sy})`,opacity:.6},{transform:'none',opacity:1}],{duration:620,easing:'cubic-bezier(.2,.75,.2,1)'});
+  }
+  requestAnimationFrame(()=>view.classList.add('ready'));
+  if(location.hash!=='#p'+i)history.replaceState(null,'','#p'+i);
+  document.getElementById('close').focus({preventScroll:true});
+}
+function close(){
+  if(!view.classList.contains('on'))return;
+  view.classList.remove('ready');
+  const done=()=>{view.classList.remove('on');document.body.classList.remove('lock');history.replaceState(null,'',location.pathname+location.search);const c=grid.querySelector(`[data-i="${cur}"]`);c&&c.focus({preventScroll:true})};
+  const c=grid.querySelector(`[data-i="${cur}"] .thumb`);
+  if(c&&!reduce){
+    const r=c.getBoundingClientRect();
+    view.animate([{transform:'none',opacity:1},{transform:`translate(${r.left}px,${r.top}px) scale(${r.width/innerWidth},${r.height/innerHeight})`,opacity:0}],{duration:480,easing:'cubic-bezier(.5,0,.2,1)'}).onfinish=done;
+  }else done();
+}
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)open(+c.dataset.i,c)});
+document.getElementById('close').addEventListener('click',close);
+document.getElementById('nextp').addEventListener('click',()=>{
+  view.classList.remove('ready');
+  setTimeout(()=>{fill((cur+1)%P.length);view.classList.add('ready');history.replaceState(null,'','#p'+cur)},reduce?0:300);
+});
+addEventListener('keydown',e=>{
+  if(!view.classList.contains('on'))return;
+  if(e.key==='Escape')close();
+  if(e.key==='ArrowRight'){e.preventDefault();go(slide+1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(slide-1)}
+});
+addEventListener('resize',()=>{if(cur>=0)track.scrollLeft=slide*track.clientWidth});
+const m=/^#p(\d+)$/.exec(location.hash);if(m&&P[+m[1]])open(+m[1]);
+}
+</script>
+</body>
+</html>
