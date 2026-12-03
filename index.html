@@ -114,7 +114,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 
   <section id="work">
     <div class="grid" id="grid"></div>
-    <p class="sample">Bariloche Brasil is a real project; the others are samples to be replaced with real work.</p>
+    <p class="sample">Bariloche Brasil and Tartufo Brasil are real projects; the others are samples to be replaced with real work.</p>
   </section>
 
   <section id="contact" class="contact">
@@ -172,12 +172,11 @@ const svg=(name,k,t=0)=>{const [d,l]=tones[t%tones.length];return `<svg viewBox=
 
 const P=[
  {t:'Bariloche Brasil',y:'2023',c:'Bariloche Patagonia · Familia Schroeder',s:'Product photography',img:1,a:['img/bariloche-1.webp','img/bariloche-2.webp','img/bariloche-3.webp'],h:'Product photography for the Bariloche Patagonia Malbec wine.',d:'Product photography for Bariloche Patagonia Malbec, by Familia Schroeder. We created two atmospheres: one outdoors, with the bottle by the lake in the golden light of late afternoon, bringing in the Patagonian landscape, and one in the studio, with a dark background and rustic wood that highlights the illustrated label and the character of the wine. The result is a set of images for e-commerce, social media and brand materials.'},
- {t:'Café Andino',y:'2026',c:'Specialty coffee shop',s:'Visual identity · Packaging',a:['sun','hills','frame','sun'],h:'Complete identity and packaging for a specialty coffee shop.',d:'We started from the coffee’s origin in the Andes to build a sober, welcoming brand: logo, type system, packaging for three product lines and in-store signage. A brand you recognize on the shelf and in the cup.'},
+ {t:'Tartufo Brasil',c:'Tartufo Brasil',s:'Visual identity · Packaging',img:1,a:['img/tartufo-2.webp','img/tartufo-1.webp','img/tartufo-3.webp','img/tartufo-4.webp','img/tartufo-5.webp','img/tartufo-6.webp'],h:'Visual identity and packaging for a line of gourmet products that brings Italian cuisine together with Brazilian ingredients.',d:'Developed for Tartufo Brasil, the project set out to translate the sophistication of Italian gastronomy, combined with Brazilian identity and ingredients, into a line of gourmet products. The challenge was to build a visual identity that could showcase very different products, such as polentas, risottos and specialties with truffles and mushrooms, while keeping unity and recognition across different packaging formats. The solution combines a classic, sophisticated language, dominated by deep green, gold and natural tones, with ornamental elements inspired by European culinary tradition and imagery that celebrates the ingredients. The result is an identity that reinforces the brand’s premium character, highlighting the quality of the products and the idea that connects Europe to Brazil.'},
  {t:'Norte',y:'2026',c:'Financial consultancy',s:'Naming · Identity',a:['stripes','frame','stripes','dots'],h:'Name, logo and visual system for a newly founded consultancy.',d:'From brief to name: we researched the sector, proposed three naming routes and developed the chosen one into a complete visual system, with stationery, presentations and social media templates.'},
  {t:'Casa Lumen',y:'2026',c:'Interior design studio',s:'Rebranding',a:['light','face','light','frame'],h:'Rebranding for an interior design studio with fifteen years of history.',d:'We kept what the brand already did well and removed everything else. A new symbol, a lean palette, its own photography direction and a brand manual so the team can use the brand without relying on us.'},
  {t:'Ola',y:'2025',c:'Clothing brand',s:'Identity · Art direction',a:['wave','dots','wave','hills'],h:'Identity and art direction for the launch of a clothing brand.',d:'We created the logo, labels and shopping bags, and directed the shoot for the first collection. Everything designed so the brand works the same in the physical store and on Instagram.'},
- {t:'Raiz',y:'2025',c:'Foundation',s:'Identity · Strategy',a:['hills','face','hills','sun'],h:'Brand strategy and identity for a social foundation.',d:'We defined the purpose, tone of voice and key messages, and translated it all into a clear, approachable identity, with materials for the sponsorship program and donation campaigns.'},
- {t:'Vértice',y:'2025',c:'Tech event',s:'Event identity',a:['frame','stripes','frame','dots'],h:'Visual identity for a tech event and all of its communication.',d:'A modular graphic system that adapts to the stage, badges, screens and social media. Delivered with editable templates so the event team can produce its own materials.'}
+ {t:'Raiz',y:'2025',c:'Foundation',s:'Identity · Strategy',a:['hills','face','hills','sun'],h:'Brand strategy and identity for a social foundation.',d:'We defined the purpose, tone of voice and key messages, and translated it all into a clear, approachable identity, with materials for the sponsorship program and donation campaigns.'}
 ];
 
 
@@ -187,7 +186,7 @@ grid.innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" aria-label="Open
   <div class="thumb">${media(p,0,i)}
     <div class="hover"><h3>${p.t}</h3><p>${p.h}</p><span>View project →</span></div>
   </div>
-  <div class="cap"><b>${p.t}</b><span>${p.s} · ${p.y}</span></div>
+  <div class="cap"><b>${p.t}</b><span>${p.s}${p.y?' · '+p.y:''}</span></div>
 </button>`).join('');
 
 /* ---------- project view ---------- */
@@ -202,7 +201,7 @@ function fill(i){
   dots.innerHTML=p.a.map((_,k)=>`<button aria-label="Photo ${k+1}" data-k="${k}"></button>`).join('');
   document.getElementById('vt').textContent=p.t;
   document.getElementById('vd').textContent=p.d;
-  document.getElementById('vm').innerHTML=[['Client',p.c],['Year',p.y],['Services',p.s],['Photos',p.a.length]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  document.getElementById('vm').innerHTML=[['Client',p.c],['Year',p.y],['Services',p.s],['Photos',p.a.length]].filter(([,b])=>b).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   document.getElementById('nextn').textContent=P[(i+1)%P.length].t+' →';
   track.scrollLeft=0;view.scrollTop=0;update();
 }
