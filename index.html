@@ -46,7 +46,9 @@ header nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .hover span{font-size:14px;font-weight:600;margin-top:6px}
 .card:hover .hover,.card:focus-visible .hover{opacity:1}
 .card:hover .hover h3,.card:hover .hover p,.card:focus-visible .hover h3,.card:focus-visible .hover p{transform:none}
-.card:hover svg{transform:scale(1.05)}
+.card:hover svg,.card:hover .thumb img{transform:scale(1.05)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.slide img{width:100%;height:100%;object-fit:contain;display:block}
 .cap{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:15px}
 .cap b{font-weight:600}
 .cap span{color:var(--mute);white-space:nowrap}
@@ -112,7 +114,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 
   <section id="work">
     <div class="grid" id="grid"></div>
-    <p class="sample">Sample projects: replace titles, text and images with your real work.</p>
+    <p class="sample">Bariloche Brasil is a real project; the others are samples to be replaced with real work.</p>
   </section>
 
   <section id="contact" class="contact">
@@ -169,6 +171,7 @@ const tones=[['#181815','#f3edcd'],['#45533a','#dfe3c9'],['#3d201d','#f3edcd'],[
 const svg=(name,k,t=0)=>{const [d,l]=tones[t%tones.length];return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${art[name](k).replaceAll('#000',d).replaceAll('#fff',l)}</svg>`};
 
 const P=[
+ {t:'Bariloche Brasil',y:'2023',c:'Bariloche Patagonia · Familia Schroeder',s:'Product photography',img:1,a:['img/bariloche-1.webp','img/bariloche-2.webp','img/bariloche-3.webp'],h:'Product photography for the Bariloche Patagonia Malbec wine.',d:'Product photography for Bariloche Patagonia Malbec, by Familia Schroeder. We created two atmospheres: one outdoors, with the bottle by the lake in the golden light of late afternoon, bringing in the Patagonian landscape, and one in the studio, with a dark background and rustic wood that highlights the illustrated label and the character of the wine. The result is a set of images for e-commerce, social media and brand materials.'},
  {t:'Café Andino',y:'2026',c:'Specialty coffee shop',s:'Visual identity · Packaging',a:['sun','hills','frame','sun'],h:'Complete identity and packaging for a specialty coffee shop.',d:'We started from the coffee’s origin in the Andes to build a sober, welcoming brand: logo, type system, packaging for three product lines and in-store signage. A brand you recognize on the shelf and in the cup.'},
  {t:'Norte',y:'2026',c:'Financial consultancy',s:'Naming · Identity',a:['stripes','frame','stripes','dots'],h:'Name, logo and visual system for a newly founded consultancy.',d:'From brief to name: we researched the sector, proposed three naming routes and developed the chosen one into a complete visual system, with stationery, presentations and social media templates.'},
  {t:'Casa Lumen',y:'2026',c:'Interior design studio',s:'Rebranding',a:['light','face','light','frame'],h:'Rebranding for an interior design studio with fifteen years of history.',d:'We kept what the brand already did well and removed everything else. A new symbol, a lean palette, its own photography direction and a brand manual so the team can use the brand without relying on us.'},
@@ -178,9 +181,10 @@ const P=[
 ];
 
 
+const media=(p,k,i)=>p.img?`<img src="${p.a[k]}" alt="${p.t}, photo ${k+1}" loading="lazy" decoding="async">`:svg(p.a[k],k?k%3:0,i);
 const grid=document.getElementById('grid');
 grid.innerHTML=P.map((p,i)=>`<button class="card" data-i="${i}" aria-label="Open ${p.t}">
-  <div class="thumb">${svg(p.a[0],0,i)}
+  <div class="thumb">${media(p,0,i)}
     <div class="hover"><h3>${p.t}</h3><p>${p.h}</p><span>View project →</span></div>
   </div>
   <div class="cap"><b>${p.t}</b><span>${p.s} · ${p.y}</span></div>
@@ -194,7 +198,7 @@ let cur=-1,slide=0,origin=null;
 
 function fill(i){
   const p=P[i];cur=i;slide=0;
-  track.innerHTML=p.a.map((n,k)=>`<div class="slide">${svg(n,k%3,i)}</div>`).join('');
+  track.innerHTML=p.a.map((n,k)=>`<div class="slide">${media(p,k,i)}</div>`).join('');
   dots.innerHTML=p.a.map((_,k)=>`<button aria-label="Photo ${k+1}" data-k="${k}"></button>`).join('');
   document.getElementById('vt').textContent=p.t;
   document.getElementById('vd').textContent=p.d;
